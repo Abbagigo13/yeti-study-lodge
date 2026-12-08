@@ -1,13 +1,11 @@
 import React from 'react';
-import { AppMode, ViewTab, WalletState } from '../types/lodge';
+import { ViewTab, WalletState } from '../types/lodge';
 import { shortenAddress } from '../lib/suiService';
 import { YetiEmblem } from './YetiEmblem';
 
 interface TopNavProps {
   activeView: ViewTab;
   onChangeView: (view: ViewTab) => void;
-  appMode: AppMode;
-  onChangeMode: (mode: AppMode) => void;
   wallet: WalletState;
   onOpenWalletModal: () => void;
 }
@@ -15,8 +13,6 @@ interface TopNavProps {
 export const TopNav: React.FC<TopNavProps> = ({
   activeView,
   onChangeView,
-  appMode,
-  onChangeMode,
   wallet,
   onOpenWalletModal,
 }) => {
@@ -28,7 +24,7 @@ export const TopNav: React.FC<TopNavProps> = ({
 
   return (
     <header className="sticky top-0 z-40 h-16 w-full bg-[#F6F4EF]/95 backdrop-blur-sm border-b border-[#E2DDD2]">
-      <div className="max-w-[1240px] mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
+      <div className="max-w-310 mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
         {/* Left: Editorial Mark & Wordmark */}
         <button
           type="button"
@@ -66,21 +62,17 @@ export const TopNav: React.FC<TopNavProps> = ({
           })}
         </nav>
 
-        {/* Right: Calm Testnet Mode Toggle + Connect Wallet CTA */}
+        {/* Right: Network label + Connect Wallet CTA */}
         <div className="flex items-center gap-4 shrink-0">
-          <button
-            type="button"
-            onClick={() => onChangeMode(appMode === 'simulated' ? 'testnet' : 'simulated')}
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#52605A] hover:text-[#16221D] transition-colors whitespace-nowrap shrink-0"
-            title="Switch between Demo simulation and Sui Testnet RPC"
-          >
-            <span>{appMode === 'simulated' ? 'Demo Mode' : 'Sui Testnet'}</span>
-          </button>
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#52605A] whitespace-nowrap shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#1F4E3D]" aria-hidden="true" />
+            <span>Sui Testnet</span>
+          </span>
 
           <button
             type="button"
             onClick={onOpenWalletModal}
-            className={`h-9 px-4 rounded-[4px] text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4E3D] ${
+            className={`h-9 px-4 rounded-sm text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4E3D] ${
               wallet.connected
                 ? 'bg-[#FFFFFF] text-[#16221D] border border-[#E2DDD2] hover:border-[#1F4E3D]'
                 : 'bg-[#1F4E3D] text-[#FFFFFF] hover:bg-[#173D2F]'

@@ -180,3 +180,24 @@ export async function chainRoomSnapshot(
     return null;
   }
 }
+
+/** Totals from the Yeti Focus Pass objects (one per completed session) the wallet owns. */
+export async function chainOwnedPasses(
+  owner: string
+): Promise<{ sessions: number; minutes: number } | null> {
+  try {
+    const { objects } = await dAppKit.getClient().core.listOwnedObjects({
+      owner,
+      type: `${MODULE}::YetiFocusPass`,
+      include: { json: true },
+    });
+    let ms = 0;
+    for (const o of objects) {
+      const j = (o.json ?? {}) as Record<string, unknown>;
+      ms += Number(j.duration_ms ?? 0);
+    }
+    return { sessions: objects.length, minutes: Math.round(ms / 60000) };
+  } catch {
+    return null;
+  }
+}

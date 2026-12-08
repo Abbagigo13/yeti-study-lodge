@@ -1,94 +1,112 @@
 # Yeti Study Lodge
 
-**Put real focus behind every study session.**  
-A calm, plain-English focus accountability app built for the **Sui Network (CLAY Hackathon)**.
+**Put real focus behind every study session.**
+A calm focus-accountability app on the **Sui Network**, built for the **CLAY Hackathon** (Lofi Foundation).
+
+- **Live app:** https://yeti-study-lodge.vercel.app
+- **Network:** Sui Testnet (testnet SUI has no real-world value)
+- **Move package:** [`0xabe053245eb805641abd65fbc4d083920878f9dcd107d915143173ce0a9b0cee`](https://suiscan.xyz/testnet/object/0xabe053245eb805641abd65fbc4d083920878f9dcd107d915143173ce0a9b0cee)
+- **Publish transaction:** [`EGodwEUuPspMKyTAQX9L2eZcLdJGGaJ3xrU2eJRS5FY7`](https://suiscan.xyz/testnet/tx/EGodwEUuPspMKyTAQX9L2eZcLdJGGaJ3xrU2eJRS5FY7)
+
+| Room | Duration | Deposit | Room object (shared) |
+|---|---|---|---|
+| 2m Quick Test Room | 2 minutes | 0.1 SUI | [`0xafd27586…bf512`](https://suiscan.xyz/testnet/object/0xafd275864b139d829736678ec7b0d5abeb223d6a0ff5baf7ab8aa9c4fa2bf512) |
+| 25m Focus Round | 25 minutes | 0.25 SUI | [`0xa43c12c4…66ece`](https://suiscan.xyz/testnet/object/0xa43c12c4b6da50d1b2310449caa6f8d0115ee6739239345ae7bb2ba0bef66ece) |
+| 50m Deep Block | 50 minutes | 0.5 SUI | [`0x8624b383…b7db`](https://suiscan.xyz/testnet/object/0x8624b383065d6a34f8eb5b5b90d78a56475350f08ab0cb8f7907ccd9a281b7db) |
 
 ---
 
-## Why We Built Yeti Study Lodge
+## Why we built it
 
-Studying alone with a standard countdown timer has one obvious flaw: **quitting costs nothing**. When a free timer reaches minute twelve and your phone lights up, closing the tab carries zero consequence.
+A normal study timer has one flaw: **quitting costs nothing**. At minute twelve, when your phone lights up, closing the tab has no consequence.
 
-At the same time, most crypto "focus-to-earn" apps alienate ordinary students with speculative token emissions, noisy dark-neon interfaces, and blockchain jargon before you can even start a 25-minute timer.
+Yeti Study Lodge adds a small, refundable commitment, without trading, token emissions or jargon:
 
-**Yeti Study Lodge** takes a quieter approach:
-- **Accountability without trading:** You place a temporary, refundable **SUI** deposit into a timed study room. Finish the session and 100% of your deposit returns to you.
-- **Real, zero-inflation yield:** If anyone in your room quits before the timer finishes, they get **80%** of their deposit back immediately and leave **20%** in the room's bonus pot—split equally among everyone who stays until `00:00`.
-- **Designed like a calm reading room:** Built on a warm paper/stone editorial palette (`#F6F4EF` / `#1F4E3D`), clear plain-English explanations, and a built-in Web Audio cabin rain & electric piano soundscape.
+- **Finish the timer:** you get 100% of your deposit back, plus an equal share of the room's early-exit bonus pot.
+- **Leave early:** 80% of your deposit returns immediately and 20% stays in the room's bonus pot for the people who finish.
+- **No yield from outside:** the bonus pot only ever contains deposits from students who left early.
 
----
+## How a session works
 
-## How the Focus Game & Payout Loop Works
+1. **Pick a room** and connect a Sui wallet set to Testnet.
+2. **Join:** your wallet signs a transaction that deposits the room's stake and gives you a `SessionTicket`. Your end time is set from the Sui network clock.
+3. **Stay with the timer.** The ticket lives in your wallet, so closing the tab does not lose your session; the app restores it when you reconnect.
+4. **Claim or leave early.**
+   - After the timer ends, **Claim** returns your full deposit plus your share of the bonus pot and mints a `YetiFocusPass`.
+   - Before the timer ends, **Leave Early** returns 80% and moves 20% to the bonus pot.
 
-1. **Pick or start a room:** Choose `2m Quick Test Room` (5 SUI), `25m Focus Round` (10 SUI), `50m Deep Block` (25 SUI), or click **Start a Room** to set your own duration and deposit.
-2. **Join with your deposit:** Connect the pre-funded **Demo Wallet** (100 Testnet SUI, zero setup) or a Sui wallet (`Slush` / `Sui Wallet`) and lock your deposit for the sprint.
-3. **Stay with the timer:** Keep your focus steady until `00:00`. Optionally toggle **Cabin Rain & Rhodes** for distraction-free ambient audio synthesized directly in your browser.
-4. **Collect or leave early:**
-   - **Finish (`00:00`):** Click **Claim Deposit & Share** to reclaim 100% of your deposit plus your equal share of any early-exit bonus pot, and view your inline **Session Receipt**.
-   - **Leave early:** Click **Leave Early (80% Refund, 20% to Pot)** and confirm once—80% returns immediately and 20% rewards the students who finish.
+## Smart contract
 
----
+Source: [`contracts/yeti_study_lodge/sources/yeti_study_lodge.move`](contracts/yeti_study_lodge/sources/yeti_study_lodge.move)
 
-## How to Explore the App
+| Object | Kind | Purpose |
+|---|---|---|
+| `Room` | shared | Holds every participant's locked deposit and the early-exit bonus pot |
+| `SessionTicket` | owned, `key` only (not transferable) | Your active session: deposit, start and end time |
+| `YetiFocusPass` | owned, `key + store` | Minted when you claim a finished session |
 
-1. **How It Works (Landing Page):** Read the plain-English overview, pick a room duration directly from the hero bar, and inspect the *Room Rules at a Glance*, *What Each Status Means* table, and *Common Questions*.
-2. **Study Room (Interactive Demo):**
-   - Click **Connect Wallet** → **Demo Wallet** to start with `100.00 Testnet SUI`.
-   - Join the **2m Quick Test Room** (`5 SUI`).
-   - Click **Demo: Simulate Another Student Leaving Early** below the timer panel to watch the **Early-Exit Bonus** highlight and **Your Payout** increase in real time.
-   - Click **Demo: Jump to 00:10** to fast-forward the timer, let it hit `00:00`, and claim your **Session Receipt**.
-   - Toggle **Cabin Rain & Rhodes** and adjust the volume slider in the Study Room header.
-3. **Plain Guide:** Click **Plain Guide** in the top navigation for a hairline-indexed reader view, including a collapsible **For Builders (Developer & Contract Reference)** section at the bottom with Sui Move structs (`StudyRoom`, `SessionTicket`, `YetiFocusPass`), `0x6` Clock verification, `@mysten/sui` PTB snippets, and CLI publish commands.
+| Function | What it does |
+|---|---|
+| `create_room(name, duration_ms, stake_mist)` | Creates and shares a new room |
+| `join(room, coin, clock)` | Deposits exactly the room stake and creates your ticket |
+| `leave_early(room, ticket, clock)` | Aborts if the timer is over; returns 80%, moves 20% to the bonus pot |
+| `claim(room, ticket, clock)` | Aborts if the timer is not over; returns 100% plus an equal share of the bonus pot, and mints a pass |
 
----
+Safety checks in the contract:
+- Timing uses the Sui `Clock` (`0x6`), never the browser clock.
+- A ticket can only be used in the room it was issued for (`room_id` check).
+- The deposit must equal the room stake exactly.
+- Penalty math uses `u128` intermediate values, so it cannot overflow.
 
-## Project Structure & Documentation
+## Try it (2 minutes)
+
+1. Install the [Slush wallet](https://slush.app) (or another Sui wallet) and switch it to **Testnet**.
+2. Get free testnet SUI from the [Sui faucet](https://faucet.sui.io).
+3. Open https://yeti-study-lodge.vercel.app, go to **Study Room**, and click **Connect Wallet**.
+4. Join the **2m Quick Test Room** (0.1 SUI) and approve the transaction in your wallet.
+5. Wait for `00:00`, then click **Claim Deposit & Share**. Every receipt in **Recent room activity** links to Suiscan.
+
+## Honest limitations
+
+- This is a **hackathon prototype on Testnet**. The contract has **not been audited**, and there are **no automated Move tests** yet.
+- The Study Room list is the three seeded rooms plus rooms your browser created. A room's people-count and bonus pot are read live from the chain, but the **Recent room activity** table only shows actions from your current browser session.
+- Your focus stats come from the `YetiFocusPass` objects in your wallet (sessions and minutes), not from a separate database.
+
+## Project structure
 
 ```text
-├── README.md                           # Project overview & exploration guide
+├── README.md
+├── contracts/
+│   └── yeti_study_lodge/               # Sui Move package (Move.toml + sources/)
 ├── docs/
-│   ├── prd.md                          # Product requirements, target users, and scope
-│   ├── design-system.md                # Warm paper/pine palette, typography, and layout rules
-│   ├── architecture.md                 # React modules, Sui object model, and Web Audio pipeline
-│   ├── implementation.md               # State lifecycle, Sui JSON-RPC service, and components
-│   ├── security.md                     # Move invariants, 80/20 math safety, and UX guards
-│   ├── testing.md                      # Automated checks and interactive QA walkthrough
-│   └── agents.md                       # AI/contributor conventions and verification checklist
+│   ├── design-system.md                # Palette, typography, layout rules
+│   └── agents.md                       # Contributor conventions
+├── public/assets/                      # Project logo
 └── src/
-    ├── App.tsx                         # Main state machine and timer loop
+    ├── App.tsx                         # State, wallet sync, join / leave / claim flows
+    ├── dapp-kit.ts                     # Sui dApp Kit setup (testnet, gRPC client)
     ├── lib/
-    │   ├── lofiAudio.ts                # Pure Web Audio API brown-noise rain & Rhodes synth
-    │   └── suiService.ts               # Room presets, Testnet JSON-RPC, and wallet helpers
-    └── components/
-        ├── TopNav.tsx                  # Sticky editorial header
-        ├── EditorialLandingAndGuide.tsx# How It Works + Plain Guide + Builder appendix
-        ├── StudyRoomView.tsx           # Interactive timer, soundscape bar, ledger, & activity
-        ├── CreateRoomModal.tsx         # Custom room launcher
-        └── WalletModal.tsx             # Demo / Slush / Sui Wallet + Testnet toggle
+    │   ├── suiChain.ts                 # Transaction builders and on-chain reads
+    │   ├── testnetRooms.ts             # The three seeded on-chain rooms
+    │   ├── suiService.ts               # Package ID, formatters, explorer links
+    │   └── lofiAudio.ts                # Web Audio cabin rain and Rhodes synth
+    └── components/                     # Landing, Study Room, wallet modal, guide
 ```
 
----
-
-## Running Locally
+## Running locally
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server on port 3000
-npm run dev
-
-# Run TypeScript typecheck
-npm run lint
-
-# Build production bundle
-npm run build
+npm run dev      # http://localhost:3000
+npm run lint     # TypeScript check
+npm run build    # production bundle
 ```
 
----
+To publish your own copy of the contract: `cd contracts/yeti_study_lodge`, then `sui client publish --gas-budget 1100000000`, then create rooms with `sui client call ... create_room` and put the new IDs in `src/lib/testnetRooms.ts` and `src/lib/suiService.ts`.
 
-## Tech Stack
+## Tech stack
 
-- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, Lucide Icons
-- **Audio:** Browser-native Web Audio API (`LofiSynthEngine`, zero external audio dependencies)
-- **Blockchain Target:** Sui Network (`StudyRoom` Shared Object, `SessionTicket` Owned Object, `YetiFocusPass` Soulbound Object, System Clock `0x6`)
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4
+- **Sui:** `@mysten/sui`, `@mysten/dapp-kit-react` (wallet connection and signing)
+- **Contract:** Sui Move
+- **Audio:** browser-native Web Audio API, no external audio files

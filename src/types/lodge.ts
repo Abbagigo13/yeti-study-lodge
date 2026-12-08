@@ -1,6 +1,5 @@
 export type ViewTab = 'how' | 'guide' | 'room';
 export type MobileTab = 'timer' | 'rooms' | 'pass' | 'docs';
-export type AppMode = 'simulated' | 'testnet';
 export type DurationPreset = 120 | 1500 | 3000; // 2m (120s), 25m (1500s), 50m (3000s)
 
 export interface StudyRoom {
@@ -30,13 +29,11 @@ export interface SessionTicket {
   txDigest: string;
 }
 
+/** Totals read from the Yeti Focus Pass objects the wallet owns on Sui testnet. */
 export interface YetiFocusPass {
-  objectId: string;
   ownerAddress: string;
   totalFocusMinutes: number;
   completedSessions: number;
-  currentStreak: number;
-  totalYieldEarnedSui: number;
 }
 
 export type LedgerEventType = 'join' | 'bail' | 'settle' | 'create';
@@ -66,7 +63,7 @@ export interface SettlementReceipt {
 
 export interface WalletState {
   connected: boolean;
-  provider: 'demo' | 'slush' | 'sui' | null;
+  provider: 'slush' | 'sui' | null;
   address: string;
   balanceSui: number;
 }

@@ -1,6 +1,0 @@
-{
-  "name": "Yeti Study Lodge",
-  "description": "Focus-to-yield accountability dApp built for the Sui Network (CLAY Hackathon). Stake SUI, stay locked in, and split the quitters' pot.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

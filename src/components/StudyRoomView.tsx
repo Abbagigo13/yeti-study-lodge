@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, ExternalLink, Pause, Play, Plus, Volume2, X } from 'lucide-react';
 import {
-  AppMode,
   LedgerEvent,
   SessionTicket,
   SettlementReceipt,
@@ -28,12 +27,9 @@ interface StudyRoomViewProps {
   onStakeAndMint: (room: StudyRoom) => void;
   onBailEarly: () => void;
   onClaimSettlement: () => void;
-  onSimulateOtherBail: (room: StudyRoom) => void;
-  onFastForwardDemo: () => void;
   focusPass: YetiFocusPass;
   ledgerEvents: LedgerEvent[];
   wallet: WalletState;
-  appMode: AppMode;
   audioPlaying: boolean;
   audioVolume: number;
   onToggleAudio: () => void;
@@ -61,12 +57,9 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
   onStakeAndMint,
   onBailEarly,
   onClaimSettlement,
-  onSimulateOtherBail,
-  onFastForwardDemo,
   focusPass,
   ledgerEvents,
   wallet,
-  appMode,
   audioPlaying,
   audioVolume,
   onToggleAudio,
@@ -150,7 +143,7 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
       : 'bg-[#F6F4EF] text-[#52605A] border-[#E2DDD2]';
 
   return (
-    <main className="max-w-[1000px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-7 pb-24 space-y-6 sm:space-y-8">
+    <main className="max-w-250 mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-7 pb-24 space-y-6 sm:space-y-8">
       {/* Header + Compact Cabin Soundscape Bar */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-4 border-b border-[#E2DDD2]">
         <div className="min-w-0">
@@ -159,7 +152,7 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
               Study Room
             </span>
             <span className="md:hidden text-[11px] font-mono tabular-nums text-[#52605A]">
-              {focusPass.completedSessions} sessions · {focusPass.currentStreak}d streak
+              {focusPass.completedSessions} sessions · {focusPass.totalFocusMinutes} min
             </span>
           </div>
           <h1 className="font-serif-editorial text-2xl sm:text-3xl font-normal text-[#16221D] mt-0.5 leading-tight">
@@ -168,14 +161,14 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
           </h1>
           <p className="hidden md:block text-xs text-[#52605A] mt-1.5 tabular-nums">
             Your record: {focusPass.completedSessions} completed sessions ·{' '}
-            {focusPass.currentStreak}-day streak · {focusPass.totalFocusMinutes} total minutes
+            {focusPass.totalFocusMinutes} total focus minutes
           </p>
         </div>
 
         {/* Built-In Cabin Soundscape Bar */}
         <div
           aria-label="Cabin Soundscape Controls"
-          className="flex items-center justify-between md:justify-start gap-3 px-3 py-2 rounded-[4px] bg-[#FFFFFF] border border-[#E2DDD2] shrink-0"
+          className="flex items-center justify-between md:justify-start gap-3 px-3 py-2 rounded-sm bg-[#FFFFFF] border border-[#E2DDD2] shrink-0"
         >
           <button
             type="button"
@@ -255,7 +248,7 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
                 key={room.id}
                 type="button"
                 onClick={() => onSelectRoom(room.id)}
-                className={`px-3.5 py-2 rounded-[4px] border text-left transition-colors shrink-0 ${
+                className={`px-3.5 py-2 rounded-sm border text-left transition-colors shrink-0 ${
                   selected
                     ? 'bg-[#FFFFFF] border-[#1F4E3D] text-[#16221D]'
                     : 'bg-[#EFECE4]/70 border-[#E2DDD2] text-[#52605A] hover:bg-[#FFFFFF] hover:text-[#16221D]'
@@ -279,7 +272,7 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
         <button
           type="button"
           onClick={onOpenCreateRoom}
-          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[4px] bg-[#EFECE4] hover:bg-[#E5E0D5] border border-[#E2DDD2] text-xs font-medium text-[#16221D] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-sm bg-[#EFECE4] hover:bg-[#E5E0D5] border border-[#E2DDD2] text-xs font-medium text-[#16221D] transition-colors whitespace-nowrap shrink-0"
         >
           <Plus className="w-3.5 h-3.5" strokeWidth={1.75} />
           <span>Start a Room</span>
@@ -290,7 +283,7 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
       {inlineReceipt && (
         <section
           aria-label="Session Receipt"
-          className="rounded-[4px] bg-[#FFFFFF] border border-[#1F4E3D]/40 p-4 sm:p-5 space-y-3"
+          className="rounded-sm bg-[#FFFFFF] border border-[#1F4E3D]/40 p-4 sm:p-5 space-y-3"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-2.5">
@@ -308,9 +301,9 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
                   <span className="font-mono tabular-nums text-[#1F4E3D] font-medium">
                     +{inlineReceipt.forfeitYieldSui.toFixed(3)} SUI
                   </span>{' '}
-                  · Updated streak:{' '}
+                  · Completed sessions:{' '}
                   <span className="font-mono tabular-nums text-[#16221D] font-medium">
-                    {focusPass.currentStreak} days ({focusPass.completedSessions} sessions)
+                    {focusPass.completedSessions}
                   </span>
                 </p>
               </div>
@@ -348,7 +341,7 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
         <div className="space-y-3">
           <section
             aria-label="Active Study Room Timer"
-            className="bg-[#FFFFFF] border border-[#E2DDD2] rounded-[4px] overflow-hidden"
+            className="bg-[#FFFFFF] border border-[#E2DDD2] rounded-sm overflow-hidden"
           >
             {/* Timer Stage (compact vertical rhythm so mobile keeps timer + ledger + CTA above the fold) */}
             <div className="px-4 sm:px-6 pt-5 pb-5 sm:py-8 flex flex-col items-center text-center border-b border-[#E2DDD2]">
@@ -366,7 +359,7 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
               {/* Tactile Countdown Clock with Thin Circular Pine-Green Progress Ring (#1F4E3D) */}
               <div className="relative my-4 sm:my-6 flex items-center justify-center">
                 <svg
-                  className="w-[172px] h-[172px] sm:w-[208px] sm:h-[208px] -rotate-90"
+                  className="w-43 h-43 sm:w-52 sm:h-52 -rotate-90"
                   viewBox="0 0 168 168"
                   role="img"
                   aria-label={`Timer showing ${formatCountdown(displaySeconds)}`}
@@ -450,7 +443,7 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
                     type="button"
                     onClick={() => onStakeAndMint(selectedRoom)}
                     disabled={Boolean(activeTicket && activeTicket.status === 'active')}
-                    className="w-full sm:w-auto h-10 px-5 rounded-[4px] bg-[#1F4E3D] hover:bg-[#173D2F] disabled:opacity-50 disabled:cursor-not-allowed text-[#FFFFFF] text-xs font-medium transition-colors"
+                    className="w-full sm:w-auto h-10 px-5 rounded-sm bg-[#1F4E3D] hover:bg-[#173D2F] disabled:opacity-50 disabled:cursor-not-allowed text-[#FFFFFF] text-xs font-medium transition-colors"
                   >
                     {activeTicket && activeTicket.status === 'active'
                       ? 'Another Session Is Currently Active'
@@ -458,10 +451,8 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
                   </button>
                   <span className="text-[11px] text-[#52605A] text-center sm:text-right">
                     {!wallet.connected
-                      ? 'Connect Demo or Sui Wallet to deposit.'
-                      : appMode === 'simulated'
-                        ? 'Demo Mode · zero real funds used'
-                        : 'Sui Testnet connected'}
+                      ? 'Connect a Sui wallet to deposit.'
+                      : 'Sui Testnet connected'}
                   </span>
                 </div>
               ) : (
@@ -471,7 +462,7 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
                       type="button"
                       onClick={onClaimSettlement}
                       disabled={!isTimerExpired}
-                      className="w-full sm:w-auto h-10 px-5 rounded-[4px] bg-[#1F4E3D] hover:bg-[#173D2F] disabled:bg-[#1F4E3D]/35 disabled:cursor-not-allowed text-[#FFFFFF] text-xs font-medium transition-colors"
+                      className="w-full sm:w-auto h-10 px-5 rounded-sm bg-[#1F4E3D] hover:bg-[#173D2F] disabled:bg-[#1F4E3D]/35 disabled:cursor-not-allowed text-[#FFFFFF] text-xs font-medium transition-colors"
                     >
                       {isTimerExpired
                         ? `Claim Deposit & Share (${projectedTotal.toFixed(3)} SUI)`
@@ -489,21 +480,12 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
                     )}
                   </div>
 
-                  {!isTimerExpired && appMode === 'simulated' && displaySeconds > 12 && (
-                    <button
-                      type="button"
-                      onClick={onFastForwardDemo}
-                      className="text-xs font-medium text-[#1F4E3D] hover:underline text-center sm:text-right"
-                    >
-                      Demo: Jump to 00:10
-                    </button>
-                  )}
                 </div>
               )}
 
               {/* Quick 1-Click Confirmation for Leave Early */}
               {isJoinedInSelectedRoom && !isTimerExpired && confirmBailOpen && (
-                <div className="p-3 rounded-[4px] bg-[#FFFFFF] border border-[#B45309]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="p-3 rounded-sm bg-[#FFFFFF] border border-[#B45309]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <span className="text-xs text-[#16221D]">
                     Leaving early returns{' '}
                     <strong className="font-mono tabular-nums">
@@ -519,7 +501,7 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setConfirmBailOpen(false)}
-                      className="h-8 px-3 rounded-[4px] border border-[#E2DDD2] text-xs text-[#52605A] hover:text-[#16221D]"
+                      className="h-8 px-3 rounded-sm border border-[#E2DDD2] text-xs text-[#52605A] hover:text-[#16221D]"
                     >
                       Keep Focusing
                     </button>
@@ -529,7 +511,7 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
                         setConfirmBailOpen(false);
                         onBailEarly();
                       }}
-                      className="h-8 px-3 rounded-[4px] bg-[#B45309] hover:bg-[#9A4607] text-[#FFFFFF] text-xs font-medium"
+                      className="h-8 px-3 rounded-sm bg-[#B45309] hover:bg-[#9A4607] text-[#FFFFFF] text-xs font-medium"
                     >
                       Confirm Leave Early
                     </button>
@@ -538,20 +520,6 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
               )}
             </div>
           </section>
-
-          {/* Discreet Demo Trigger Below Panel */}
-          <div className="flex items-center justify-between px-1 text-xs">
-            <button
-              type="button"
-              onClick={() => onSimulateOtherBail(selectedRoom)}
-              className="text-[#52605A] hover:text-[#1F4E3D] underline underline-offset-4 transition-colors"
-            >
-              Demo: Simulate Another Student Leaving Early
-            </button>
-            <span className="hidden sm:inline text-[#52605A] font-mono tabular-nums">
-              Adds +{(selectedRoom.stakeSui * 0.2).toFixed(2)} SUI to Early-Exit Bonus
-            </span>
-          </div>
         </div>
       )}
 
@@ -571,7 +539,7 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
         </div>
 
         {/* Mobile Compact Two-Line Rows (< 640px) */}
-        <div className="sm:hidden bg-[#FFFFFF] border border-[#E2DDD2] rounded-[4px] divide-y divide-[#E2DDD2]">
+        <div className="sm:hidden bg-[#FFFFFF] border border-[#E2DDD2] rounded-sm divide-y divide-[#E2DDD2]">
           {visibleEvents.length === 0 ? (
             <div className="py-6 px-4 text-center text-xs text-[#52605A]">
               No activity recorded in this room yet.
@@ -624,7 +592,7 @@ export const StudyRoomView: React.FC<StudyRoomViewProps> = ({
         </div>
 
         {/* Desktop & Tablet Flat Table (>= 640px) */}
-        <div className="hidden sm:block overflow-x-auto bg-[#FFFFFF] border border-[#E2DDD2] rounded-[4px]">
+        <div className="hidden sm:block overflow-x-auto bg-[#FFFFFF] border border-[#E2DDD2] rounded-sm">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[#E2DDD2] text-xs font-semibold text-[#16221D]">

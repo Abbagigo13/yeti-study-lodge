@@ -1,35 +1,29 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Check, Copy, ExternalLink, X } from 'lucide-react';
-import { AppMode, WalletState } from '../types/lodge';
-import { detectBrowserWallets, shortenAddress } from '../lib/suiService';
+import { WalletState } from '../types/lodge';
+import { shortenAddress } from '../lib/suiService';
 
 interface WalletModalProps {
   open: boolean;
   onClose: () => void;
   wallet: WalletState;
-  appMode: AppMode;
-  onChangeMode: (mode: AppMode) => void;
-  onConnect: (provider: 'demo' | 'slush' | 'sui') => Promise<void>;
-  onDisconnect: () => void;
+  onConnect: (provider: 'slush' | 'sui') => Promise<void>;
+  onDisconnect: () => void | Promise<void>;
 }
 
 export const WalletModal: React.FC<WalletModalProps> = ({
   open,
   onClose,
   wallet,
-  appMode,
-  onChangeMode,
   onConnect,
   onDisconnect,
 }) => {
-  const [connecting, setConnecting] = useState<'demo' | 'slush' | 'sui' | null>(null);
+  const [connecting, setConnecting] = useState<'slush' | 'sui' | null>(null);
   const [copied, setCopied] = useState(false);
-
-  const detected = useMemo(() => detectBrowserWallets(), [open]);
 
   if (!open) return null;
 
-  const handleSelect = async (provider: 'demo' | 'slush' | 'sui') => {
+  const handleSelect = async (provider: 'slush' | 'sui') => {
     setConnecting(provider);
     try {
       await onConnect(provider);
@@ -69,53 +63,20 @@ export const WalletModal: React.FC<WalletModalProps> = ({
         </div>
 
         <div className="p-6 space-y-5">
-          {/* Network / Mode Switch */}
-          <div className="flex items-center justify-between pb-4 border-b border-[#E2DDD2]">
-            <div>
-              <div className="text-xs font-semibold text-[#16221D]">Session Network</div>
-              <div className="text-xs text-[#52605A] mt-0.5">
-                {appMode === 'simulated'
-                  ? 'Practice locally with instant demo deposits'
-                  : 'Connect to Sui Testnet JSON-RPC'}
-              </div>
-            </div>
-            <div className="inline-flex border border-[#E2DDD2] rounded-[4px] bg-[#F6F4EF] p-0.5">
-              <button
-                type="button"
-                onClick={() => onChangeMode('simulated')}
-                className={`px-2.5 py-1 text-xs rounded-[3px] transition-colors ${
-                  appMode === 'simulated'
-                    ? 'bg-[#FFFFFF] text-[#16221D] font-medium shadow-2xs'
-                    : 'text-[#52605A] hover:text-[#16221D]'
-                }`}
-              >
-                Demo
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeMode('testnet')}
-                className={`px-2.5 py-1 text-xs rounded-[3px] transition-colors ${
-                  appMode === 'testnet'
-                    ? 'bg-[#FFFFFF] text-[#1F4E3D] font-medium shadow-2xs'
-                    : 'text-[#52605A] hover:text-[#16221D]'
-                }`}
-              >
-                Sui Testnet
-              </button>
+          <div className="pb-4 border-b border-[#E2DDD2]">
+            <div className="text-xs font-semibold text-[#16221D]">Session Network</div>
+            <div className="text-xs text-[#52605A] mt-0.5">
+              Sui Testnet · every deposit and payout is a real on-chain transaction (testnet SUI has no real-world value)
             </div>
           </div>
 
           {wallet.connected && (
-            <div className="p-4 rounded-[4px] bg-[#F6F4EF] border border-[#E2DDD2] space-y-3">
+            <div className="p-4 rounded-sm bg-[#F6F4EF] border border-[#E2DDD2] space-y-3">
               <div className="flex items-center justify-between text-xs text-[#52605A]">
                 <span>
                   Connected:{' '}
                   <strong className="text-[#16221D] font-medium">
-                    {wallet.provider === 'demo'
-                      ? 'Demo Wallet'
-                      : wallet.provider === 'slush'
-                        ? 'Slush Wallet'
-                        : 'Sui Wallet'}
+                    {wallet.provider === 'slush' ? 'Slush Wallet' : 'Sui Wallet'}
                   </strong>
                 </span>
                 <span className="font-mono tabular-nums text-[#1F4E3D] font-medium">
@@ -152,34 +113,14 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                   onDisconnect();
                   onClose();
                 }}
-                className="w-full h-8 border border-[#E2DDD2] bg-[#FFFFFF] hover:border-[#B45309] text-[#B45309] text-xs font-medium rounded-[4px] transition-colors"
+                className="w-full h-8 border border-[#E2DDD2] bg-[#FFFFFF] hover:border-[#B45309] text-[#B45309] text-xs font-medium rounded-sm transition-colors"
               >
                 Disconnect Wallet
               </button>
             </div>
           )}
 
-          <div className="divide-y divide-[#E2DDD2] border border-[#E2DDD2] rounded-[4px]">
-            {/* Demo Wallet */}
-            <button
-              type="button"
-              disabled={connecting !== null}
-              onClick={() => handleSelect('demo')}
-              className="w-full flex items-center justify-between p-4 hover:bg-[#F6F4EF] transition-colors text-left"
-            >
-              <div>
-                <div className="text-sm font-semibold text-[#16221D]">
-                  Demo Wallet (Recommended for testing)
-                </div>
-                <div className="text-xs text-[#52605A] mt-0.5">
-                  Starts with 100.00 Testnet SUI — try timers and deposits in one click
-                </div>
-              </div>
-              <span className="text-xs font-medium text-[#1F4E3D] shrink-0 ml-3">
-                {connecting === 'demo' ? 'Connecting...' : 'Use Demo →'}
-              </span>
-            </button>
-
+          <div className="divide-y divide-[#E2DDD2] border border-[#E2DDD2] rounded-sm">
             {/* Slush Wallet */}
             <button
               type="button"
@@ -190,9 +131,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
               <div>
                 <div className="text-sm font-semibold text-[#16221D]">Slush Wallet</div>
                 <div className="text-xs text-[#52605A] mt-0.5">
-                  {detected.slushInstalled
-                    ? 'Browser extension detected'
-                    : 'Real Sui wallet · signs real Testnet transactions'}
+                  Signs real Sui Testnet transactions
                 </div>
               </div>
               <span className="text-xs text-[#52605A] shrink-0 ml-3">
@@ -210,9 +149,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
               <div>
                 <div className="text-sm font-semibold text-[#16221D]">Sui Wallet</div>
                 <div className="text-xs text-[#52605A] mt-0.5">
-                  {detected.suiWalletInstalled
-                    ? 'Browser extension detected'
-                    : 'Any Sui wallet extension · signs real Testnet transactions'}
+                  Any Sui wallet extension · switch it to Testnet
                 </div>
               </div>
               <span className="text-xs text-[#52605A] shrink-0 ml-3">
