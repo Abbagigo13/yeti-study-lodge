@@ -8,7 +8,7 @@ import {
 
 export const SUI_TESTNET_RPC = 'https://fullnode.testnet.sui.io:443';
 export const YETI_PACKAGE_ID =
-  '0x4e8b9c21d4f6a03b7e2c1189a55f30198c4d2e77a1b8e90f32c1d6b80e9a4102';
+  '0xabe053245eb805641abd65fbc4d083920878f9dcd107d915143173ce0a9b0cee';
 export const SUI_CLOCK_ID = '0x6';
 
 export function shortenAddress(addr: string, start = 6, end = 4): string {
