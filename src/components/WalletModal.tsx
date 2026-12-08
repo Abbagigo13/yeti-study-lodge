@@ -192,7 +192,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                 <div className="text-xs text-[#52605A] mt-0.5">
                   {detected.slushInstalled
                     ? 'Browser extension detected'
-                    : 'Sui browser wallet · falls back to test session if not installed'}
+                    : 'Real Sui wallet · signs real Testnet transactions'}
                 </div>
               </div>
               <span className="text-xs text-[#52605A] shrink-0 ml-3">
@@ -212,7 +212,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
                 <div className="text-xs text-[#52605A] mt-0.5">
                   {detected.suiWalletInstalled
                     ? 'Browser extension detected'
-                    : 'Standard Sui extension · falls back to test session if not installed'}
+                    : 'Any Sui wallet extension · signs real Testnet transactions'}
                 </div>
               </div>
               <span className="text-xs text-[#52605A] shrink-0 ml-3">
